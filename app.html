@@ -3,944 +3,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stanford Event Manager - Gestion des Présences</title>
-    
-    <!-- Firebase SDK -->
+    <title>Stanford Event Manager</title>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
-    
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-    
-    <!-- Chart.js pour les graphiques -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --color-primary: #0A1828;
-            --color-secondary: #178582;
-            --color-accent: #BFA181;
-            --color-success: #2ECC71;
-            --color-danger: #E74C3C;
-            --color-warning: #F39C12;
-            --color-light: #F8F9FA;
-            --color-dark: #1A1A1A;
-            --color-border: #E1E8ED;
-            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
-            --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
-            --shadow-lg: 0 8px 32px rgba(0,0,0,0.16);
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        body {
-            font-family: 'Outfit', sans-serif;
-            background: linear-gradient(135deg, #0A1828 0%, #178582 100%);
-            min-height: 100vh;
-            color: var(--color-dark);
-            line-height: 1.6;
-        }
-
-        /* HEADER SOPHISTIQUÉ */
-        .header {
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--color-border);
-            padding: 0;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            box-shadow: var(--shadow-md);
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 40px;
-            border-bottom: 1px solid var(--color-border);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .logo-circle {
-            width: 55px;
-            height: 55px;
-            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 26px;
-            font-weight: 800;
-            box-shadow: var(--shadow-md);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .logo-circle::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
-            transform: rotate(45deg);
-            animation: shine 3s infinite;
-        }
-
-        @keyframes shine {
-            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
-            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
-        }
-
-        .brand-text h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: 24px;
-            font-weight: 900;
-            color: var(--color-primary);
-            letter-spacing: -0.5px;
-        }
-
-        .brand-text p {
-            font-size: 11px;
-            color: #666;
-            font-weight: 500;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        /* SÉLECTEUR DE SESSION */
-        .session-selector {
-            position: relative;
-        }
-
-        .session-select {
-            padding: 8px 35px 8px 15px;
-            border: 2px solid var(--color-border);
-            border-radius: 25px;
-            font-size: 13px;
-            font-weight: 600;
-            font-family: 'Outfit', sans-serif;
-            background: white;
-            cursor: pointer;
-            transition: var(--transition);
-            appearance: none;
-        }
-
-        .session-select:focus {
-            outline: none;
-            border-color: var(--color-secondary);
-        }
-
-        .session-selector::after {
-            content: '▼';
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 10px;
-            pointer-events: none;
-        }
-
-        .btn-new-session {
-            padding: 8px 16px;
-            background: var(--color-secondary);
-            color: white;
-            border: none;
-            border-radius: 25px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .btn-new-session:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .connection-badge {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 14px;
-            border-radius: 50px;
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .connection-badge.connected {
-            background: #D4EDDA;
-            color: #155724;
-        }
-
-        .connection-badge.disconnected {
-            background: #F8D7DA;
-            color: #721C24;
-        }
-
-        .connection-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            animation: pulse 2s infinite;
-        }
-
-        .connected .connection-dot {
-            background: #28A745;
-        }
-
-        .disconnected .connection-dot {
-            background: #DC3545;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(0.8); }
-        }
-
-        /* NAVIGATION TABS */
-        .nav-tabs {
-            display: flex;
-            padding: 0 40px;
-            background: white;
-            gap: 5px;
-        }
-
-        .nav-tab {
-            padding: 14px 28px;
-            background: transparent;
-            border: none;
-            color: #666;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            transition: var(--transition);
-            position: relative;
-        }
-
-        .nav-tab:hover {
-            color: var(--color-secondary);
-            background: #F8F9FA;
-        }
-
-        .nav-tab.active {
-            color: var(--color-secondary);
-            border-bottom-color: var(--color-secondary);
-        }
-
-        /* STATISTIQUES COMPACTES - RÉDUIT */
-        .stats-dashboard {
-            background: white;
-            padding: 15px 40px;
-            border-bottom: 1px solid var(--color-border);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 12px;
-        }
-
-        .stat-card {
-            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
-            padding: 16px;
-            border-radius: 12px;
-            border: 2px solid var(--color-border);
-            transition: var(--transition);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 3px;
-            height: 100%;
-            background: var(--stat-color);
-        }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .stat-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            margin-bottom: 8px;
-            background: var(--stat-bg);
-            color: var(--stat-color);
-        }
-
-        .stat-value {
-            font-size: 28px;
-            font-weight: 800;
-            color: var(--color-dark);
-            line-height: 1;
-            margin-bottom: 3px;
-        }
-
-        .stat-label {
-            font-size: 11px;
-            color: #666;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* CONTENEUR PRINCIPAL */
-        .container {
-            max-width: 1600px;
-            margin: 20px auto;
-            padding: 0 40px;
-        }
-
-        .content-grid {
-            display: grid;
-            grid-template-columns: 1fr 380px;
-            gap: 30px;
-            margin-bottom: 30px;
-        }
-
-        /* PANNEAU PRINCIPAL */
-        .main-panel {
-            background: white;
-            border-radius: 20px;
-            box-shadow: var(--shadow-lg);
-            overflow: hidden;
-        }
-
-        .panel-header {
-            padding: 25px 30px;
-            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .panel-title {
-            font-size: 22px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .panel-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        /* BARRE DE RECHERCHE SOPHISTIQUÉE */
-        .search-section {
-            padding: 25px 30px;
-            background: #F8F9FA;
-            border-bottom: 1px solid var(--color-border);
-        }
-
-        .search-wrapper {
-            position: relative;
-            max-width: 600px;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 14px 24px 14px 50px;
-            border: 2px solid var(--color-border);
-            border-radius: 50px;
-            font-size: 14px;
-            font-weight: 500;
-            transition: var(--transition);
-            background: white;
-        }
-
-        .search-input:focus {
-            outline: none;
-            border-color: var(--color-secondary);
-            box-shadow: 0 0 0 4px rgba(23, 133, 130, 0.1);
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 18px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 18px;
-            color: #999;
-        }
-
-        /* LISTE DES INVITÉS */
-        .guests-list {
-            max-height: 600px;
-            overflow-y: auto;
-            padding: 20px 30px;
-        }
-
-        .guest-card {
-            background: white;
-            border: 2px solid var(--color-border);
-            border-radius: 16px;
-            padding: 18px;
-            margin-bottom: 14px;
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            transition: var(--transition);
-            position: relative;
-        }
-
-        .guest-card:hover {
-            border-color: var(--color-secondary);
-            box-shadow: var(--shadow-md);
-            transform: translateX(4px);
-        }
-
-        .guest-card.present {
-            background: linear-gradient(135deg, #D4EDDA 0%, #C3E6CB 100%);
-            border-color: var(--color-success);
-        }
-
-        .guest-avatar {
-            width: 55px;
-            height: 55px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--color-accent), var(--color-secondary));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 22px;
-            font-weight: 700;
-            flex-shrink: 0;
-        }
-
-        .guest-info {
-            flex: 1;
-        }
-
-        .guest-name {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--color-dark);
-            margin-bottom: 4px;
-        }
-
-        .guest-details {
-            font-size: 13px;
-            color: #666;
-            margin-bottom: 2px;
-        }
-
-        .guest-meta {
-            display: flex;
-            gap: 10px;
-            margin-top: 6px;
-        }
-
-        .meta-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 3px 10px;
-            border-radius: 50px;
-            font-size: 10px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-
-        .badge-preinscrit {
-            background: #E3F2FD;
-            color: #1976D2;
-        }
-
-        .badge-present {
-            background: #D4EDDA;
-            color: #155724;
-        }
-
-        .badge-time {
-            background: #FFF3CD;
-            color: #856404;
-        }
-
-        .guest-actions {
-            display: flex;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        /* BOUTONS MODERNES */
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--color-secondary), var(--color-accent));
-            color: white;
-        }
-
-        .btn-success {
-            background: var(--color-success);
-            color: white;
-        }
-
-        .btn-success.checked {
-            background: #95A5A6;
-        }
-
-        .btn-warning {
-            background: var(--color-warning);
-            color: white;
-        }
-
-        .btn-danger {
-            background: var(--color-danger);
-            color: white;
-        }
-
-        .btn-outline {
-            background: white;
-            border: 2px solid var(--color-border);
-            color: var(--color-dark);
-        }
-
-        .btn-sm {
-            padding: 8px 14px;
-            font-size: 12px;
-        }
-
-        .btn-icon {
-            padding: 9px;
-            width: 36px;
-            height: 36px;
-            justify-content: center;
-        }
-
-        /* PANNEAU LATÉRAL */
-        .sidebar-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .card {
-            background: white;
-            border-radius: 20px;
-            padding: 25px;
-            box-shadow: var(--shadow-lg);
-        }
-
-        .card-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--color-primary);
-            margin-bottom: 18px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* FORMULAIRE */
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--color-dark);
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .form-input,
-        .form-select {
-            width: 100%;
-            padding: 11px 14px;
-            border: 2px solid var(--color-border);
-            border-radius: 10px;
-            font-size: 14px;
-            font-family: 'Outfit', sans-serif;
-            transition: var(--transition);
-            background: white;
-        }
-
-        .form-input:focus,
-        .form-select:focus {
-            outline: none;
-            border-color: var(--color-secondary);
-            box-shadow: 0 0 0 4px rgba(23, 133, 130, 0.1);
-        }
-
-        /* GRAPHIQUES */
-        .chart-container {
-            position: relative;
-            height: 220px;
-            margin-top: 15px;
-        }
-
-        /* MODAL */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(8px);
-            z-index: 2000;
-            align-items: center;
-            justify-content: center;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .modal-content {
-            background: white;
-            border-radius: 24px;
-            width: 90%;
-            max-width: 600px;
-            max-height: 90vh;
-            overflow-y: auto;
-            animation: slideUp 0.3s ease;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(50px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .modal-header {
-            padding: 25px 30px;
-            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-            color: white;
-            border-radius: 24px 24px 0 0;
-        }
-
-        .modal-title {
-            font-size: 22px;
-            font-weight: 700;
-            margin: 0;
-        }
-
-        .modal-body {
-            padding: 30px;
-        }
-
-        .modal-footer {
-            padding: 20px 30px;
-            background: #F8F9FA;
-            border-radius: 0 0 24px 24px;
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-        }
-
-        /* EMPTY STATE */
-        .empty-state {
-            text-align: center;
-            padding: 60px 40px;
-            color: #999;
-        }
-
-        .empty-icon {
-            font-size: 70px;
-            margin-bottom: 18px;
-            opacity: 0.3;
-        }
-
-        .empty-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: #666;
-            margin-bottom: 10px;
-        }
-
-        .empty-text {
-            font-size: 14px;
-            color: #999;
-        }
-
-        /* ANIMATIONS */
-        @keyframes slideInRight {
-            from {
-                transform: translateX(20px);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        .guest-card {
-            animation: slideInRight 0.3s ease;
-        }
-
-        /* SCROLLBAR PERSONNALISÉE */
-        .guests-list::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .guests-list::-webkit-scrollbar-track {
-            background: #F8F9FA;
-        }
-
-        .guests-list::-webkit-scrollbar-thumb {
-            background: var(--color-border);
-            border-radius: 10px;
-        }
-
-        .guests-list::-webkit-scrollbar-thumb:hover {
-            background: var(--color-secondary);
-        }
-
-        /* FILE INPUT */
-        .file-input-wrapper {
-            position: relative;
-            overflow: hidden;
-            display: inline-block;
-        }
-
-        .file-input-wrapper input[type=file] {
-            position: absolute;
-            left: -9999px;
-        }
-
-        /* RESPONSIVE */
-        @media (max-width: 1200px) {
-            .content-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 0 20px;
-            }
-
-            .header-top {
-                padding: 12px 20px;
-                flex-direction: column;
-                gap: 12px;
-            }
-
-            .nav-tabs {
-                padding: 0 20px;
-                overflow-x: auto;
-            }
-
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .guest-card {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .guest-actions {
-                width: 100%;
-                justify-content: center;
-            }
-        }
-
-        /* TABS CONTENT */
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        /* DASHBOARD CHARTS */
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 25px;
-            margin-top: 25px;
-        }
-
-        @media (max-width: 992px) {
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* LISTE DES SESSIONS */
-        .sessions-list {
-            margin-top: 20px;
-        }
-
-        .session-item {
-            background: #F8F9FA;
-            padding: 15px 20px;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 2px solid var(--color-border);
-            transition: var(--transition);
-        }
-
-        .session-item:hover {
-            border-color: var(--color-secondary);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .session-info h4 {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--color-dark);
-            margin-bottom: 4px;
-        }
-
-        .session-info p {
-            font-size: 12px;
-            color: #666;
-        }
-
-        .session-actions {
-            display: flex;
-            gap: 8px;
-        }
-    </style>
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 
-<!-- HEADER -->
 <header class="header">
     <div class="header-top">
         <div class="brand">
             <div class="logo-circle" id="logoCircle">S</div>
             <div class="brand-text">
                 <h1 id="eventTitle">STANFORD SESSION 1</h1>
-                <p>Gestion Professionnelle des Présences</p>
+                <p>Gestion des Présences</p>
             </div>
         </div>
         <div class="header-actions">
-            <div class="session-selector">
-                <select class="session-select" id="sessionSelect" onchange="changerSession()">
-                    <!-- Les options seront ajoutées dynamiquement -->
-                </select>
-            </div>
-            <button class="btn-new-session" onclick="ouvrirModalNouvelleSession()">
-                ➕ Nouvelle session
-            </button>
-            <button class="btn-new-session" onclick="logout()" style="background: #E74C3C;">
-                🔓 Déconnexion
-            </button>
-            <div class="connection-badge disconnected" id="connectionStatus">
-                <span class="connection-dot"></span>
-                <span>Déconnecté</span>
+            <select class="session-select" id="sessionSelect" onchange="changerSession()"></select>
+            <button class="btn-action" onclick="ouvrirModalNouvelleSession()">➕ Session</button>
+            <button class="btn-action btn-danger" onclick="logout()">🔓</button>
+            <div class="connection-badge" id="connectionStatus">
+                <span class="dot"></span>
+                <span class="text">Déconnecté</span>
             </div>
         </div>
     </div>
 
     <nav class="nav-tabs">
-        <button class="nav-tab active" onclick="switchTab('accueil')">📊 Tableau de bord</button>
-        <button class="nav-tab" onclick="switchTab('invites')">👥 Liste des invités</button>
+        <button class="nav-tab active" onclick="switchTab('accueil')">📊 Dashboard</button>
+        <button class="nav-tab" onclick="switchTab('invites')">👥 Invités</button>
         <button class="nav-tab" onclick="switchTab('sessions')">📅 Sessions</button>
         <button class="nav-tab" onclick="switchTab('parametres')">⚙️ Paramètres</button>
     </nav>
 
-    <div class="stats-dashboard">
-        <div class="stats-grid">
-            <div class="stat-card" style="--stat-color: #3498DB; --stat-bg: #EBF5FB;">
-                <div class="stat-icon">👥</div>
-                <div class="stat-value" id="statTotal">0</div>
-                <div class="stat-label">Total Invités</div>
-            </div>
-            <div class="stat-card" style="--stat-color: #2ECC71; --stat-bg: #E8F8F5;">
-                <div class="stat-icon">✅</div>
-                <div class="stat-value" id="statPresent">0</div>
-                <div class="stat-label">Présents</div>
-            </div>
-            <div class="stat-card" style="--stat-color: #E74C3C; --stat-bg: #FADBD8;">
-                <div class="stat-icon">❌</div>
-                <div class="stat-value" id="statAbsent">0</div>
-                <div class="stat-label">Absents</div>
-            </div>
-            <div class="stat-card" style="--stat-color: #F39C12; --stat-bg: #FEF5E7;">
-                <div class="stat-icon">📈</div>
-                <div class="stat-value" id="statTaux">0%</div>
-                <div class="stat-label">Taux présence</div>
-            </div>
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="icon">👥</span>
+            <span class="value" id="statTotal">0</span>
+            <span class="label">Total</span>
+        </div>
+        <div class="stat-item">
+            <span class="icon">✅</span>
+            <span class="value" id="statPresent">0</span>
+            <span class="label">Présents</span>
+        </div>
+        <div class="stat-item">
+            <span class="icon">❌</span>
+            <span class="value" id="statAbsent">0</span>
+            <span class="label">Absents</span>
+        </div>
+        <div class="stat-item">
+            <span class="icon">📝</span>
+            <span class="value" id="statPreinscrit">0</span>
+            <span class="label">Pré-inscrits</span>
         </div>
     </div>
 </header>
 
 <div class="container">
-    <!-- TAB: TABLEAU DE BORD -->
+
     <div id="tab-accueil" class="tab-content active">
         <div class="dashboard-grid">
             <div class="card">
-                <h3 class="card-title">📊 Répartition des présences</h3>
+                <h3 class="card-title">📊 Répartition</h3>
                 <div class="chart-container">
                     <canvas id="chartPresences"></canvas>
                 </div>
@@ -952,1201 +80,256 @@
                 </div>
             </div>
         </div>
-
-        <div class="card" style="margin-top: 25px;">
+        <div class="card actions-card">
             <h3 class="card-title">🎯 Actions rapides</h3>
-            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 15px;">
-                <div class="file-input-wrapper">
-                    <label class="btn btn-primary">
-                        📁 Importer CSV
-                        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" onchange="importerFichier(event)">
-                    </label>
-                </div>
-                <button class="btn btn-success" onclick="exporterDonnees()">📥 Exporter présences</button>
-                <button class="btn btn-warning" onclick="imprimerBadges()">🖨️ Imprimer badges</button>
+            <div class="actions-grid">
+                <label class="btn btn-primary">
+                    📁 Importer CSV
+                    <input type="file" accept=".csv" onchange="importerFichier(event)" hidden>
+                </label>
+                <button class="btn btn-success" onclick="exporterDonnees()">📥 Exporter</button>
+                <button class="btn btn-warning" onclick="imprimerBadges()">🖨️ Badges</button>
                 <button class="btn btn-danger" onclick="reinitialiserListe()">🗑️ Réinitialiser</button>
             </div>
         </div>
     </div>
 
-    <!-- TAB: LISTE DES INVITÉS -->
     <div id="tab-invites" class="tab-content">
-        <div class="content-grid">
-            <div class="main-panel">
-                <div class="panel-header">
-                    <h2 class="panel-title">👥 Liste des invités</h2>
+        <div class="invites-container">
+            <div class="invites-header">
+                <div class="search-bar">
+                    <span class="icon">🔍</span>
+                    <input type="text" id="searchInput" placeholder="Rechercher...">
                 </div>
-                
-                <div class="search-section">
-                    <div class="search-wrapper">
-                        <span class="search-icon">🔍</span>
-                        <input type="text" class="search-input" id="searchInput" placeholder="Rechercher par nom, entreprise, fonction...">
-                    </div>
-                </div>
-
-                <div class="guests-list" id="guestsList">
-                    <div class="empty-state">
-                        <div class="empty-icon">📋</div>
-                        <h3 class="empty-title">Aucun invité pour le moment</h3>
-                        <p class="empty-text">Importez une liste CSV ou ajoutez des invités manuellement</p>
-                    </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="ouvrirModalAjout()">+ Ajouter</button>
+                    <label class="btn btn-outline">
+                        📁 CSV
+                        <input type="file" accept=".csv" onchange="importerFichier(event)" hidden>
+                    </label>
+                    <button class="btn btn-outline" onclick="exporterDonnees()">📥</button>
                 </div>
             </div>
 
-            <div class="sidebar-panel">
-                <div class="card">
-                    <h3 class="card-title">➕ Ajouter un invité</h3>
-                    
-                    <div class="form-group">
-                        <label class="form-label">Civilité</label>
-                        <select class="form-select" id="inputCivilite">
-                            <option value="M.">Monsieur</option>
-                            <option value="Mme">Madame</option>
-                        </select>
-                    </div>
+            <div class="view-toggle">
+                <button class="view-btn active" onclick="switchView('liste')">📋 Liste</button>
+                <button class="view-btn" onclick="switchView('kanban')">📊 Kanban</button>
+            </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Nom et Prénom *</label>
-                        <input type="text" class="form-input" id="inputNom" placeholder="Ex: Dupont Jean">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Fonction</label>
-                        <input type="text" class="form-input" id="inputFonction" placeholder="Ex: Directeur">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Entreprise *</label>
-                        <input type="text" class="form-input" id="inputEntreprise" placeholder="Ex: Société ABC">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Email</label>
-                        <input type="email" class="form-input" id="inputEmail" placeholder="exemple@entreprise.com">
-                    </div>
-
-                    <button class="btn btn-success" style="width: 100%;" onclick="ajouterInvite()">
-                        ✅ Enregistrer la présence
-                    </button>
+            <div id="view-liste" class="view-content active">
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Civilité</th>
+                                <th>Nom</th>
+                                <th>Fonction</th>
+                                <th>Entreprise</th>
+                                <th>Email</th>
+                                <th>Téléphone</th>
+                                <th>Table</th>
+                                <th>Statut</th>
+                                <th>Arrivée</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="11" class="empty">Aucun invité</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
+            </div>
 
-                <div class="card">
-                    <h3 class="card-title">📊 Statistiques rapides</h3>
-                    <div class="chart-container" style="height: 180px;">
-                        <canvas id="chartMini"></canvas>
+            <div id="view-kanban" class="view-content">
+                <div class="kanban">
+                    <div class="kanban-col">
+                        <div class="kanban-header">
+                            <h3>📝 Pré-inscrits</h3>
+                            <span class="count" id="countPreinscrit">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cardsPreinscrit"></div>
+                    </div>
+                    <div class="kanban-col">
+                        <div class="kanban-header">
+                            <h3>✅ Présents</h3>
+                            <span class="count" id="countPresent">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cardsPresent"></div>
+                    </div>
+                    <div class="kanban-col">
+                        <div class="kanban-header">
+                            <h3>❌ Absents</h3>
+                            <span class="count" id="countAbsent">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cardsAbsent"></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- TAB: SESSIONS -->
     <div id="tab-sessions" class="tab-content">
-        <div class="card" style="max-width: 900px; margin: 0 auto;">
+        <div class="card sessions-card">
             <h3 class="card-title">📅 Gestion des sessions</h3>
-            
-            <button class="btn btn-primary" onclick="ouvrirModalNouvelleSession()" style="margin-bottom: 20px;">
-                ➕ Créer une nouvelle session
-            </button>
-
-            <div class="sessions-list" id="sessionsList">
-                <!-- Les sessions seront affichées ici -->
-            </div>
+            <button class="btn btn-primary" onclick="ouvrirModalNouvelleSession()">➕ Nouvelle session</button>
+            <div id="sessionsList"></div>
         </div>
     </div>
 
-    <!-- TAB: PARAMÈTRES -->
     <div id="tab-parametres" class="tab-content">
-        <div class="card" style="max-width: 800px; margin: 0 auto;">
-            <h3 class="card-title">⚙️ Paramètres de l'événement</h3>
-            
+        <div class="card params-card">
+            <h3 class="card-title">⚙️ Paramètres</h3>
             <div class="form-group">
-                <label class="form-label">Nom de l'événement</label>
-                <input type="text" class="form-input" id="paramEventName" value="STANFORD SESSION 1" onchange="updateEventName()">
+                <label>Nom de l'événement</label>
+                <input type="text" id="paramEventName" value="STANFORD SESSION 1" onchange="updateEventName()">
             </div>
-
             <div class="form-group">
-                <label class="form-label">Logo (URL de l'image)</label>
-                <input type="text" class="form-input" id="paramLogoUrl" placeholder="https://..." onchange="updateLogo()">
+                <label>Logo (URL)</label>
+                <input type="text" id="paramLogoUrl" placeholder="https://..." onchange="updateLogo()">
             </div>
-
             <div class="form-group">
-                <label class="form-label">Couleur principale</label>
-                <input type="color" class="form-input" id="paramColor" value="#178582" onchange="updateColor()">
-            </div>
-
-            <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid var(--color-border);">
-                <h4 style="margin-bottom: 15px; color: var(--color-primary);">🔐 Configuration Firebase</h4>
-                <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
-                    Votre application est actuellement connectée à Firebase pour la synchronisation multi-machines.
-                </p>
-                <div style="background: #F8F9FA; padding: 18px; border-radius: 12px; font-family: monospace; font-size: 11px; color: #666;">
-                    <strong>Database URL:</strong> https://stanford-a16d4-default-rtdb.firebaseio.com
-                </div>
+                <label>Couleur principale</label>
+                <input type="color" id="paramColor" value="#178582" onchange="updateColor()">
             </div>
         </div>
     </div>
 </div>
 
-<!-- MODAL ÉDITION INVITÉ -->
 <div class="modal" id="editModal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 class="modal-title">✏️ Modifier l'invité</h3>
+            <h3>✏️ Modifier l'invité</h3>
+            <button class="modal-close" onclick="closeModal('editModal')">✕</button>
         </div>
         <div class="modal-body">
             <input type="hidden" id="editId">
-            
-            <div class="form-group">
-                <label class="form-label">Civilité</label>
-                <select class="form-select" id="editCivilite">
-                    <option value="M.">Monsieur</option>
-                    <option value="Mme">Madame</option>
-                </select>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Civilité</label>
+                    <select id="editCivilite">
+                        <option value="M.">M.</option>
+                        <option value="Mme">Mme</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nom et Prénom</label>
+                    <input type="text" id="editNom">
+                </div>
             </div>
-
-            <div class="form-group">
-                <label class="form-label">Nom et Prénom</label>
-                <input type="text" class="form-input" id="editNom">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Fonction</label>
+                    <input type="text" id="editFonction">
+                </div>
+                <div class="form-group">
+                    <label>Entreprise</label>
+                    <input type="text" id="editEntreprise">
+                </div>
             </div>
-
-            <div class="form-group">
-                <label class="form-label">Fonction</label>
-                <input type="text" class="form-input" id="editFonction">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="editEmail">
+                </div>
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="tel" id="editTelephone">
+                </div>
             </div>
-
             <div class="form-group">
-                <label class="form-label">Entreprise</label>
-                <input type="text" class="form-input" id="editEntreprise">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Email</label>
-                <input type="email" class="form-input" id="editEmail">
+                <label>N° Table</label>
+                <input type="number" id="editTable" min="1">
             </div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-outline" onclick="closeModal('editModal')">❌ Annuler</button>
+            <button class="btn btn-outline" onclick="closeModal('editModal')">Annuler</button>
             <button class="btn btn-success" onclick="saveEdit()">💾 Enregistrer</button>
         </div>
     </div>
 </div>
 
-<!-- MODAL NOUVELLE SESSION -->
 <div class="modal" id="newSessionModal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 class="modal-title">➕ Créer une nouvelle session</h3>
+            <h3>➕ Nouvelle session</h3>
+            <button class="modal-close" onclick="closeModal('newSessionModal')">✕</button>
         </div>
         <div class="modal-body">
             <div class="form-group">
-                <label class="form-label">Nom de la session *</label>
-                <input type="text" class="form-input" id="newSessionName" placeholder="Ex: STANFORD SESSION 2">
+                <label>Nom de la session *</label>
+                <input type="text" id="newSessionName" placeholder="Ex: STANFORD SESSION 2">
             </div>
-
             <div class="form-group">
-                <label class="form-label">Date</label>
-                <input type="date" class="form-input" id="newSessionDate">
+                <label>Date</label>
+                <input type="date" id="newSessionDate">
             </div>
-
             <div class="form-group">
-                <label class="form-label">Description</label>
-                <textarea class="form-input" id="newSessionDesc" rows="3" placeholder="Description de la session..."></textarea>
+                <label>Description</label>
+                <textarea id="newSessionDesc" rows="3"></textarea>
             </div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-outline" onclick="closeModal('newSessionModal')">❌ Annuler</button>
-            <button class="btn btn-success" onclick="creerNouvelleSession()">✅ Créer la session</button>
+            <button class="btn btn-outline" onclick="closeModal('newSessionModal')">Annuler</button>
+            <button class="btn btn-success" onclick="creerNouvelleSession()">✅ Créer</button>
         </div>
     </div>
 </div>
 
-<script>
-// ============================================
-// VÉRIFICATION DE CONNEXION
-// ============================================
-if (!sessionStorage.getItem('stanford_logged_in')) {
-    window.location.href = 'index.html';
-}
-
-// Bouton déconnexion
-function logout() {
-    if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
-        sessionStorage.removeItem('stanford_logged_in');
-        sessionStorage.removeItem('stanford_user');
-        window.location.href = 'index.html';
-    }
-}
-
-// ============================================
-// CONFIGURATION FIREBASE
-// ============================================
-const firebaseConfig = {
-  apiKey: "AIzaSyC72sGZ4xizT9nm7XQWwItMSgZKIoAb4ek",
-  authDomain: "eventmada-e1ba0.firebaseapp.com",
-  databaseURL: "https://eventmada-e1ba0-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "eventmada-e1ba0",
-  storageBucket: "eventmada-e1ba0.firebasestorage.app",
-  messagingSenderId: "393181932704",
-  appId: "1:393181932704:web:4e9942325278dba0ec6dc5"
-};
-
-// Initialisation Firebase
-let database;
-try {
-    firebase.initializeApp(firebaseConfig);
-    database = firebase.database();
-    console.log("✅ Firebase initialisé");
-} catch (error) {
-    console.error("❌ Erreur Firebase:", error);
-}
-
-// ============================================
-// VARIABLES GLOBALES
-// ============================================
-let invites = [];
-let nextId = 1;
-let charts = {};
-let sessions = [];
-let sessionActuelle = null;
-
-// ============================================
-// INITIALISATION
-// ============================================
-document.addEventListener('DOMContentLoaded', function() {
-    console.log("🚀 Application démarrée");
-    
-    verifierConnexion();
-    chargerSessions();
-    initCharts();
-    chargerParametres();
-    
-    // Écouteur recherche
-    document.getElementById('searchInput').addEventListener('input', afficherInvites);
-});
-
-// ============================================
-// GESTION DES SESSIONS
-// ============================================
-function chargerSessions() {
-    if (!database) {
-        chargerSessionsLocal();
-        return;
-    }
-    
-    database.ref('sessions').on('value', (snapshot) => {
-        const data = snapshot.val();
-        if (data) {
-            sessions = typeof data === 'object' && !Array.isArray(data) 
-                ? Object.values(data) 
-                : data || [];
-        } else {
-            // Créer une session par défaut
-            sessions = [{
-                id: 1,
-                nom: 'STANFORD SESSION 1',
-                date: new Date().toISOString().split('T')[0],
-                description: 'Session principale',
-                creeLe: new Date().toISOString()
-            }];
-            database.ref('sessions').set(sessions);
-        }
-        
-        if (!sessionActuelle && sessions.length > 0) {
-            sessionActuelle = sessions[0].id;
-        }
-        
-        afficherSelecteurSessions();
-        afficherListeSessions();
-        chargerDepuisFirebase();
-    });
-}
-
-function chargerSessionsLocal() {
-    const saved = localStorage.getItem('stanford_sessions');
-    if (saved) {
-        sessions = JSON.parse(saved);
-    } else {
-        sessions = [{
-            id: 1,
-            nom: 'STANFORD SESSION 1',
-            date: new Date().toISOString().split('T')[0],
-            description: 'Session principale',
-            creeLe: new Date().toISOString()
-        }];
-        localStorage.setItem('stanford_sessions', JSON.stringify(sessions));
-    }
-    
-    if (!sessionActuelle && sessions.length > 0) {
-        sessionActuelle = sessions[0].id;
-    }
-    
-    afficherSelecteurSessions();
-    afficherListeSessions();
-    chargerLocal();
-}
-
-function afficherSelecteurSessions() {
-    const select = document.getElementById('sessionSelect');
-    select.innerHTML = '';
-    
-    sessions.forEach(session => {
-        const option = document.createElement('option');
-        option.value = session.id;
-        option.textContent = session.nom;
-        if (session.id === sessionActuelle) {
-            option.selected = true;
-        }
-        select.appendChild(option);
-    });
-}
-
-function afficherListeSessions() {
-    const liste = document.getElementById('sessionsList');
-    if (!liste) return;
-    
-    let html = '';
-    sessions.forEach(session => {
-        const sessionData = database ? database.ref(`invites_session_${session.id}`) : null;
-        const nbInvites = invites.filter(i => i.sessionId === session.id).length;
-        
-        html += `
-            <div class="session-item">
-                <div class="session-info">
-                    <h4>${session.nom}</h4>
-                    <p>📅 ${new Date(session.date).toLocaleDateString('fr-FR')} • ${nbInvites} invité(s)</p>
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>➕ Ajouter un invité</h3>
+            <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Civilité</label>
+                    <select id="inputCivilite">
+                        <option value="M.">M.</option>
+                        <option value="Mme">Mme</option>
+                    </select>
                 </div>
-                <div class="session-actions">
-                    <button class="btn btn-primary btn-sm" onclick="changerSessionId(${session.id})">
-                        Ouvrir
-                    </button>
-                    ${sessions.length > 1 ? `
-                        <button class="btn btn-danger btn-sm" onclick="supprimerSession(${session.id})">
-                            🗑️
-                        </button>
-                    ` : ''}
+                <div class="form-group">
+                    <label>Nom et Prénom *</label>
+                    <input type="text" id="inputNom" placeholder="Dupont Jean">
                 </div>
             </div>
-        `;
-    });
-    
-    liste.innerHTML = html;
-}
-
-function changerSession() {
-    const select = document.getElementById('sessionSelect');
-    sessionActuelle = parseInt(select.value);
-    
-    const session = sessions.find(s => s.id === sessionActuelle);
-    if (session) {
-        document.getElementById('eventTitle').textContent = session.nom;
-    }
-    
-    chargerDepuisFirebase();
-}
-
-function changerSessionId(sessionId) {
-    sessionActuelle = sessionId;
-    const select = document.getElementById('sessionSelect');
-    select.value = sessionId;
-    
-    const session = sessions.find(s => s.id === sessionId);
-    if (session) {
-        document.getElementById('eventTitle').textContent = session.nom;
-    }
-    
-    chargerDepuisFirebase();
-    switchTab('invites');
-}
-
-function ouvrirModalNouvelleSession() {
-    document.getElementById('newSessionName').value = '';
-    document.getElementById('newSessionDate').value = new Date().toISOString().split('T')[0];
-    document.getElementById('newSessionDesc').value = '';
-    document.getElementById('newSessionModal').style.display = 'flex';
-}
-
-function creerNouvelleSession() {
-    const nom = document.getElementById('newSessionName').value.trim();
-    const date = document.getElementById('newSessionDate').value;
-    const description = document.getElementById('newSessionDesc').value.trim();
-    
-    if (!nom) {
-        alert("❌ Veuillez entrer un nom pour la session");
-        return;
-    }
-    
-    const nouvelleSession = {
-        id: sessions.length > 0 ? Math.max(...sessions.map(s => s.id)) + 1 : 1,
-        nom,
-        date: date || new Date().toISOString().split('T')[0],
-        description,
-        creeLe: new Date().toISOString()
-    };
-    
-    sessions.push(nouvelleSession);
-    
-    if (database) {
-        database.ref('sessions').set(sessions);
-    } else {
-        localStorage.setItem('stanford_sessions', JSON.stringify(sessions));
-    }
-    
-    sessionActuelle = nouvelleSession.id;
-    document.getElementById('eventTitle').textContent = nom;
-    
-    afficherSelecteurSessions();
-    afficherListeSessions();
-    closeModal('newSessionModal');
-    
-    showNotification(`✅ Session "${nom}" créée avec succès !`, 'success');
-}
-
-function supprimerSession(sessionId) {
-    if (sessions.length <= 1) {
-        alert("❌ Vous ne pouvez pas supprimer la dernière session");
-        return;
-    }
-    
-    if (confirm('⚠️ Voulez-vous vraiment supprimer cette session ? Tous les invités associés seront supprimés.')) {
-        sessions = sessions.filter(s => s.id !== sessionId);
-        
-        if (database) {
-            database.ref('sessions').set(sessions);
-            database.ref(`invites_session_${sessionId}`).remove();
-        } else {
-            localStorage.setItem('stanford_sessions', JSON.stringify(sessions));
-            localStorage.removeItem(`stanford_invites_${sessionId}`);
-        }
-        
-        if (sessionActuelle === sessionId) {
-            sessionActuelle = sessions[0].id;
-            document.getElementById('eventTitle').textContent = sessions[0].nom;
-            chargerDepuisFirebase();
-        }
-        
-        afficherSelecteurSessions();
-        afficherListeSessions();
-        showNotification('✅ Session supprimée', 'success');
-    }
-}
-
-// ============================================
-// FIREBASE - CONNEXION
-// ============================================
-function verifierConnexion() {
-    if (!database) return;
-    
-    const connectedRef = database.ref('.info/connected');
-    connectedRef.on('value', (snap) => {
-        const badge = document.getElementById('connectionStatus');
-        if (snap.val() === true) {
-            badge.innerHTML = '<span class="connection-dot"></span><span>Connecté</span>';
-            badge.className = 'connection-badge connected';
-        } else {
-            badge.innerHTML = '<span class="connection-dot"></span><span>Déconnecté</span>';
-            badge.className = 'connection-badge disconnected';
-        }
-    });
-}
-
-// ============================================
-// FIREBASE - CHARGEMENT
-// ============================================
-function chargerDepuisFirebase() {
-    if (!database || !sessionActuelle) {
-        chargerLocal();
-        return;
-    }
-    
-    const sessionRef = `invites_session_${sessionActuelle}`;
-    database.ref(sessionRef).on('value', (snapshot) => {
-        const data = snapshot.val();
-        if (data) {
-            invites = typeof data === 'object' && !Array.isArray(data) 
-                ? Object.values(data) 
-                : data || [];
-            
-            if (invites.length > 0) {
-                const ids = invites.map(i => i.id).filter(id => id !== undefined);
-                nextId = ids.length > 0 ? Math.max(...ids) + 1 : 1;
-            }
-            
-            console.log(`✅ ${invites.length} invités chargés pour session ${sessionActuelle}`);
-        } else {
-            invites = [];
-            nextId = 1;
-        }
-        
-        afficherInvites();
-        updateStats();
-        updateCharts();
-    });
-}
-
-// ============================================
-// FIREBASE - SAUVEGARDE
-// ============================================
-function sauvegarderFirebase() {
-    if (!database || !sessionActuelle) {
-        sauvegarderLocal();
-        return;
-    }
-    
-    const sessionRef = `invites_session_${sessionActuelle}`;
-    database.ref(sessionRef).set(invites)
-        .then(() => {
-            console.log("✅ Sauvegardé sur Firebase");
-            sauvegarderLocal();
-        })
-        .catch(error => {
-            console.error("❌ Erreur Firebase:", error);
-            sauvegarderLocal();
-        });
-}
-
-// ============================================
-// STOCKAGE LOCAL
-// ============================================
-function sauvegarderLocal() {
-    if (!sessionActuelle) return;
-    
-    localStorage.setItem(`stanford_invites_${sessionActuelle}`, JSON.stringify(invites));
-    localStorage.setItem(`stanford_nextId_${sessionActuelle}`, nextId.toString());
-}
-
-function chargerLocal() {
-    if (!sessionActuelle) return;
-    
-    const saved = localStorage.getItem(`stanford_invites_${sessionActuelle}`);
-    const savedId = localStorage.getItem(`stanford_nextId_${sessionActuelle}`);
-    
-    if (saved) {
-        try {
-            invites = JSON.parse(saved);
-            nextId = parseInt(savedId) || invites.length + 1;
-            afficherInvites();
-            updateStats();
-            updateCharts();
-        } catch (error) {
-            console.error("❌ Erreur chargement local:", error);
-        }
-    } else {
-        invites = [];
-        nextId = 1;
-        afficherInvites();
-        updateStats();
-        updateCharts();
-    }
-}
-
-// ============================================
-// AFFICHAGE DES INVITÉS
-// ============================================
-function afficherInvites() {
-    const search = document.getElementById('searchInput').value.toLowerCase();
-    const liste = document.getElementById('guestsList');
-    
-    if (invites.length === 0) {
-        liste.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-icon">📋</div>
-                <h3 class="empty-title">Aucun invité pour le moment</h3>
-                <p class="empty-text">Importez une liste CSV ou ajoutez des invités manuellement</p>
-            </div>
-        `;
-        return;
-    }
-    
-    const filtres = invites.filter(i => 
-        i.nom.toLowerCase().includes(search) ||
-        i.entreprise.toLowerCase().includes(search) ||
-        (i.fonction && i.fonction.toLowerCase().includes(search)) ||
-        (i.email && i.email.toLowerCase().includes(search))
-    );
-    
-    if (filtres.length === 0) {
-        liste.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-icon">🔍</div>
-                <h3 class="empty-title">Aucun résultat</h3>
-                <p class="empty-text">Essayez une autre recherche</p>
-            </div>
-        `;
-        return;
-    }
-    
-    let html = '';
-    filtres.forEach((invite, index) => {
-        const initiales = invite.nom.split(' ')
-            .map(n => n[0])
-            .join('')
-            .substring(0, 2)
-            .toUpperCase();
-        
-        html += `
-            <div class="guest-card ${invite.present ? 'present' : ''}" style="animation-delay: ${index * 0.05}s">
-                <div class="guest-avatar">${initiales}</div>
-                <div class="guest-info">
-                    <div class="guest-name">${invite.civilite} ${invite.nom}</div>
-                    <div class="guest-details">${invite.fonction} - ${invite.entreprise}</div>
-                    ${invite.email ? `<div class="guest-details">📧 ${invite.email}</div>` : ''}
-                    <div class="guest-meta">
-                        ${invite.preinscrit ? '<span class="meta-badge badge-preinscrit">📋 Pré-inscrit</span>' : ''}
-                        ${invite.present ? '<span class="meta-badge badge-present">✅ Présent</span>' : ''}
-                        ${invite.heureArrivee ? `<span class="meta-badge badge-time">⏰ ${invite.heureArrivee}</span>` : ''}
-                    </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Fonction</label>
+                    <input type="text" id="inputFonction" placeholder="Directeur">
                 </div>
-                <div class="guest-actions">
-                    <button class="btn btn-success btn-sm ${invite.present ? 'checked' : ''}" onclick="togglePresence(${invite.id})">
-                        ${invite.present ? '✓ Présent' : '👤 Marquer'}
-                    </button>
-                    <button class="btn btn-warning btn-icon btn-sm" onclick="editGuest(${invite.id})" title="Modifier">
-                        ✏️
-                    </button>
-                    <button class="btn btn-danger btn-icon btn-sm" onclick="deleteGuest(${invite.id})" title="Supprimer">
-                        🗑️
-                    </button>
+                <div class="form-group">
+                    <label>Entreprise *</label>
+                    <input type="text" id="inputEntreprise" placeholder="Société ABC">
                 </div>
             </div>
-        `;
-    });
-    
-    liste.innerHTML = html;
-}
-
-// ============================================
-// GESTION DES INVITÉS
-// ============================================
-function ajouterInvite() {
-    const civilite = document.getElementById('inputCivilite').value;
-    const nom = document.getElementById('inputNom').value.trim();
-    const fonction = document.getElementById('inputFonction').value.trim();
-    const entreprise = document.getElementById('inputEntreprise').value.trim();
-    const email = document.getElementById('inputEmail').value.trim();
-    
-    if (!nom || !entreprise) {
-        alert("❌ Veuillez remplir au moins le nom et l'entreprise");
-        return;
-    }
-    
-    const nouvelInvite = {
-        id: nextId++,
-        sessionId: sessionActuelle,
-        civilite,
-        nom: nom.toUpperCase(),
-        fonction: fonction || "Non spécifié",
-        entreprise,
-        email,
-        present: true,
-        preinscrit: false,
-        heureArrivee: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
-        dateArrivee: new Date().toLocaleDateString('fr-FR')
-    };
-    
-    invites.push(nouvelInvite);
-    
-    // Réinitialiser le formulaire
-    document.getElementById('inputNom').value = '';
-    document.getElementById('inputFonction').value = '';
-    document.getElementById('inputEntreprise').value = '';
-    document.getElementById('inputEmail').value = '';
-    
-    sauvegarderFirebase();
-    afficherInvites();
-    updateStats();
-    updateCharts();
-    
-    showNotification(`✅ ${civilite} ${nom} ajouté(e) avec succès !`, 'success');
-}
-
-function togglePresence(id) {
-    const invite = invites.find(i => i.id === id);
-    if (invite) {
-        invite.present = !invite.present;
-        if (invite.present) {
-            invite.heureArrivee = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-            invite.dateArrivee = new Date().toLocaleDateString('fr-FR');
-        }
-        sauvegarderFirebase();
-        afficherInvites();
-        updateStats();
-        updateCharts();
-    }
-}
-
-function editGuest(id) {
-    const invite = invites.find(i => i.id === id);
-    if (invite) {
-        document.getElementById('editId').value = id;
-        document.getElementById('editCivilite').value = invite.civilite;
-        document.getElementById('editNom').value = invite.nom;
-        document.getElementById('editFonction').value = invite.fonction;
-        document.getElementById('editEntreprise').value = invite.entreprise;
-        document.getElementById('editEmail').value = invite.email || '';
-        document.getElementById('editModal').style.display = 'flex';
-    }
-}
-
-function saveEdit() {
-    const id = parseInt(document.getElementById('editId').value);
-    const invite = invites.find(i => i.id === id);
-    
-    if (invite) {
-        invite.civilite = document.getElementById('editCivilite').value;
-        invite.nom = document.getElementById('editNom').value.toUpperCase();
-        invite.fonction = document.getElementById('editFonction').value;
-        invite.entreprise = document.getElementById('editEntreprise').value;
-        invite.email = document.getElementById('editEmail').value;
-        
-        sauvegarderFirebase();
-        afficherInvites();
-        closeModal('editModal');
-        showNotification('✅ Invité modifié avec succès !', 'success');
-    }
-}
-
-function deleteGuest(id) {
-    if (confirm('⚠️ Voulez-vous vraiment supprimer cet invité ?')) {
-        invites = invites.filter(i => i.id !== id);
-        sauvegarderFirebase();
-        afficherInvites();
-        updateStats();
-        updateCharts();
-        showNotification('✅ Invité supprimé', 'success');
-    }
-}
-
-function closeModal(modalId) {
-    document.getElementById(modalId).style.display = 'none';
-}
-
-// ============================================
-// STATISTIQUES
-// ============================================
-function updateStats() {
-    const total = invites.length;
-    const presents = invites.filter(i => i.present).length;
-    const absents = total - presents;
-    const taux = total > 0 ? Math.round((presents / total) * 100) : 0;
-    
-    document.getElementById('statTotal').textContent = total;
-    document.getElementById('statPresent').textContent = presents;
-    document.getElementById('statAbsent').textContent = absents;
-    document.getElementById('statTaux').textContent = taux + '%';
-}
-
-// ============================================
-// GRAPHIQUES
-// ============================================
-function initCharts() {
-    // Graphique présences
-    const ctxPresences = document.getElementById('chartPresences');
-    if (ctxPresences) {
-        charts.presences = new Chart(ctxPresences, {
-            type: 'doughnut',
-            data: {
-                labels: ['Présents', 'Absents'],
-                datasets: [{
-                    data: [0, 0],
-                    backgroundColor: ['#2ECC71', '#E74C3C'],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
-    }
-    
-    // Graphique arrivées
-    const ctxArrivees = document.getElementById('chartArrivees');
-    if (ctxArrivees) {
-        charts.arrivees = new Chart(ctxArrivees, {
-            type: 'bar',
-            data: {
-                labels: [],
-                datasets: [{
-                    label: 'Arrivées',
-                    data: [],
-                    backgroundColor: '#178582',
-                    borderRadius: 8
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            stepSize: 1
-                        }
-                    }
-                }
-            }
-        });
-    }
-    
-    // Mini graphique
-    const ctxMini = document.getElementById('chartMini');
-    if (ctxMini) {
-        charts.mini = new Chart(ctxMini, {
-            type: 'doughnut',
-            data: {
-                labels: ['Présents', 'Absents'],
-                datasets: [{
-                    data: [0, 0],
-                    backgroundColor: ['#2ECC71', '#E74C3C'],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                }
-            }
-        });
-    }
-}
-
-function updateCharts() {
-    const presents = invites.filter(i => i.present).length;
-    const absents = invites.length - presents;
-    
-    // Mettre à jour le graphique des présences
-    if (charts.presences) {
-        charts.presences.data.datasets[0].data = [presents, absents];
-        charts.presences.update();
-    }
-    
-    // Mettre à jour le mini graphique
-    if (charts.mini) {
-        charts.mini.data.datasets[0].data = [presents, absents];
-        charts.mini.update();
-    }
-    
-    // Calculer les arrivées par heure
-    if (charts.arrivees) {
-        const arriveesByHeure = {};
-        invites.filter(i => i.present && i.heureArrivee).forEach(invite => {
-            const heure = invite.heureArrivee.split(':')[0] + 'h';
-            arriveesByHeure[heure] = (arriveesByHeure[heure] || 0) + 1;
-        });
-        
-        const heures = Object.keys(arriveesByHeure).sort();
-        const counts = heures.map(h => arriveesByHeure[h]);
-        
-        charts.arrivees.data.labels = heures;
-        charts.arrivees.data.datasets[0].data = counts;
-        charts.arrivees.update();
-    }
-}
-
-// ============================================
-// IMPORT/EXPORT
-// ============================================
-function importerFichier(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const content = e.target.result;
-        traiterCSV(content);
-    };
-    
-    if (file.name.endsWith('.csv')) {
-        reader.readAsText(file, 'UTF-8');
-    } else {
-        showNotification("❌ Format non supporté. Utilisez un fichier CSV.", 'error');
-    }
-}
-
-function traiterCSV(csvText) {
-    const lignes = csvText.split('\n');
-    const nouveauxInvites = [];
-    const separateur = csvText.includes(';') ? ';' : ',';
-    
-    for (let i = 0; i < lignes.length; i++) {
-        const ligne = lignes[i].trim();
-        if (!ligne || ligne.startsWith('"Civilité"') || ligne.startsWith('Civilité')) continue;
-        
-        const colonnes = ligne.split(separateur).map(c => c.trim().replace(/"/g, ''));
-        
-        if (colonnes.length >= 4) {
-            const invite = {
-                id: nextId++,
-                sessionId: sessionActuelle,
-                civilite: colonnes[0] || "M.",
-                nom: (colonnes[1] || "").toUpperCase(),
-                fonction: colonnes[2] || "",
-                entreprise: colonnes[3] || "",
-                email: colonnes[4] || "",
-                present: false,
-                preinscrit: true
-            };
-            nouveauxInvites.push(invite);
-        }
-    }
-    
-    if (nouveauxInvites.length > 0) {
-        invites = invites.concat(nouveauxInvites);
-        sauvegarderFirebase();
-        afficherInvites();
-        updateStats();
-        updateCharts();
-        showNotification(`✅ ${nouveauxInvites.length} invités importés avec succès !`, 'success');
-    } else {
-        showNotification("❌ Aucune donnée valide trouvée dans le fichier.", 'error');
-    }
-}
-
-function exporterDonnees() {
-    if (invites.length === 0) {
-        showNotification("❌ Aucun invité à exporter", 'error');
-        return;
-    }
-    
-    let csv = "Civilité;Nom;Fonction;Entreprise;Email;Pré-inscrit;Présent;Heure d'arrivée;Date\n";
-    
-    invites.forEach(invite => {
-        csv += `"${invite.civilite}";"${invite.nom}";"${invite.fonction}";"${invite.entreprise}";"${invite.email || ''}";"${invite.preinscrit ? 'Oui' : 'Non'}";"${invite.present ? 'Oui' : 'Non'}";"${invite.heureArrivee || ''}";"${invite.dateArrivee || ''}"\n`;
-    });
-    
-    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement("a");
-    const eventName = document.getElementById('eventTitle').textContent.replace(/\s+/g, '_');
-    link.href = URL.createObjectURL(blob);
-    link.download = `presences_${eventName}_${new Date().toISOString().slice(0,10)}.csv`;
-    link.click();
-    
-    showNotification(`✅ ${invites.length} invité(s) exporté(s) !`, 'success');
-}
-
-function imprimerBadges() {
-    if (invites.length === 0) {
-        showNotification("❌ Aucun invité à imprimer", 'error');
-        return;
-    }
-    
-    const presents = invites.filter(i => i.present);
-    if (presents.length === 0) {
-        showNotification("❌ Aucun invité présent à imprimer", 'error');
-        return;
-    }
-    
-    const printWindow = window.open('', '', 'width=800,height=600');
-    let html = `
-        <html>
-        <head>
-            <title>Badges - ${document.getElementById('eventTitle').textContent}</title>
-            <style>
-                body { font-family: Arial, sans-serif; }
-                .badge { 
-                    width: 8cm; 
-                    height: 5cm; 
-                    border: 2px solid #000; 
-                    padding: 20px; 
-                    margin: 10px; 
-                    display: inline-block;
-                    page-break-inside: avoid;
-                }
-                .badge h2 { margin: 0; font-size: 24px; }
-                .badge p { margin: 5px 0; }
-            </style>
-        </head>
-        <body>
-    `;
-    
-    presents.forEach(invite => {
-        html += `
-            <div class="badge">
-                <h2>${invite.civilite} ${invite.nom}</h2>
-                <p><strong>${invite.fonction}</strong></p>
-                <p>${invite.entreprise}</p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="inputEmail" placeholder="email@exemple.com">
+                </div>
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="tel" id="inputTelephone" placeholder="06 12 34 56 78">
+                </div>
             </div>
-        `;
-    });
-    
-    html += `</body></html>`;
-    printWindow.document.write(html);
-    printWindow.document.close();
-    printWindow.print();
-    
-    showNotification(`✅ ${presents.length} badge(s) envoyé(s) à l'impression`, 'success');
-}
+            <div class="form-group">
+                <label>N° Table</label>
+                <input type="number" id="inputTable" min="1">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('addModal')">Annuler</button>
+            <button class="btn btn-success" onclick="ajouterInvite()">✅ Ajouter</button>
+        </div>
+    </div>
+</div>
 
-function reinitialiserListe() {
-    if (confirm("⚠️ Voulez-vous vraiment effacer toutes les données de cette session ? Cette action est irréversible.")) {
-        if (database) {
-            const sessionRef = `invites_session_${sessionActuelle}`;
-            database.ref(sessionRef).remove()
-                .then(() => {
-                    invites = [];
-                    nextId = 1;
-                    localStorage.removeItem(`stanford_invites_${sessionActuelle}`);
-                    localStorage.removeItem(`stanford_nextId_${sessionActuelle}`);
-                    afficherInvites();
-                    updateStats();
-                    updateCharts();
-                    showNotification("✅ Liste réinitialisée avec succès !", 'success');
-                })
-                .catch(error => {
-                    console.error("❌ Erreur:", error);
-                });
-        } else {
-            invites = [];
-            nextId = 1;
-            localStorage.removeItem(`stanford_invites_${sessionActuelle}`);
-            localStorage.removeItem(`stanford_nextId_${sessionActuelle}`);
-            afficherInvites();
-            updateStats();
-            updateCharts();
-            showNotification("✅ Liste réinitialisée !", 'success');
-        }
-    }
-}
-
-// ============================================
-// PARAMÈTRES
-// ============================================
-function chargerParametres() {
-    const logoUrl = localStorage.getItem('stanford_logoUrl');
-    
-    if (logoUrl) {
-        document.getElementById('logoCircle').style.backgroundImage = `url('${logoUrl}')`;
-        document.getElementById('paramLogoUrl').value = logoUrl;
-    }
-}
-
-function updateEventName() {
-    const newName = document.getElementById('paramEventName').value;
-    document.getElementById('eventTitle').textContent = newName;
-    
-    // Mettre à jour aussi la session actuelle
-    const session = sessions.find(s => s.id === sessionActuelle);
-    if (session) {
-        session.nom = newName;
-        if (database) {
-            database.ref('sessions').set(sessions);
-        } else {
-            localStorage.setItem('stanford_sessions', JSON.stringify(sessions));
-        }
-        afficherSelecteurSessions();
-        afficherListeSessions();
-    }
-    
-    showNotification('✅ Nom mis à jour', 'success');
-}
-
-function updateLogo() {
-    const logoUrl = document.getElementById('paramLogoUrl').value;
-    if (logoUrl) {
-        document.getElementById('logoCircle').style.backgroundImage = `url('${logoUrl}')`;
-        document.getElementById('logoCircle').style.backgroundSize = 'cover';
-        localStorage.setItem('stanford_logoUrl', logoUrl);
-        showNotification('✅ Logo mis à jour', 'success');
-    }
-}
-
-function updateColor() {
-    const color = document.getElementById('paramColor').value;
-    document.documentElement.style.setProperty('--color-secondary', color);
-    localStorage.setItem('stanford_color', color);
-    showNotification('✅ Couleur mise à jour', 'success');
-}
-
-// ============================================
-// NAVIGATION TABS
-// ============================================
-function switchTab(tabName) {
-    document.querySelectorAll('.tab-content').forEach(tab => {
-        tab.classList.remove('active');
-    });
-    
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.classList.remove('active');
-    });
-    
-    document.getElementById('tab-' + tabName).classList.add('active');
-    event.target.classList.add('active');
-}
-
-// ============================================
-// NOTIFICATIONS
-// ============================================
-function showNotification(message, type = 'info') {
-    const notif = document.createElement('div');
-    notif.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: ${type === 'success' ? '#2ECC71' : type === 'error' ? '#E74C3C' : '#3498DB'};
-        color: white;
-        padding: 14px 22px;
-        border-radius: 12px;
-        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-        z-index: 9999;
-        font-weight: 600;
-        font-size: 14px;
-        animation: slideIn 0.3s ease;
-    `;
-    notif.textContent = message;
-    
-    document.body.appendChild(notif);
-    
-    setTimeout(() => {
-        notif.style.animation = 'slideOut 0.3s ease';
-        setTimeout(() => notif.remove(), 300);
-    }, 3000);
-}
-
-// Ajouter les animations CSS
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideIn {
-        from { transform: translateX(400px); opacity: 0; }
-        to { transform: translateX(0); opacity: 1; }
-    }
-    @keyframes slideOut {
-        from { transform: translateX(0); opacity: 1; }
-        to { transform: translateX(400px); opacity: 0; }
-    }
-`;
-document.head.appendChild(style);
-
-// ============================================
-// SAUVEGARDE AUTOMATIQUE
-// ============================================
-setInterval(() => {
-    if (invites.length > 0) {
-        sauvegarderFirebase();
-    }
-}, 30000);
-
-// Fermer modal en cliquant en dehors
-window.onclick = function(event) {
-    if (event.target.classList.contains('modal')) {
-        event.target.style.display = 'none';
-    }
-}
-</script>
-
+<script src="js/app.js"></script>
 </body>
 </html>

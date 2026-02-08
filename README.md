@@ -1,152 +1,159 @@
-# 📋 Stanford Event Manager
+# Stanford Event Manager - Documentation
 
-Application web professionnelle de gestion de présences pour événements avec synchronisation Firebase en temps réel.
+## 📁 Structure du projet
 
-## 🌐 Accès à l'application
-
-**URL de l'application :** [Votre URL GitHub Pages ici]
-
-### 🔐 Connexion
-
-**Identifiants par défaut :**
-- **Administrateur :** `admin` / `stanford2024`
-- **Hôtesse :** `hotesse` / `accueil123`
-
-⚠️ **IMPORTANT :** Changez ces identifiants après la première connexion !
-
-## ✨ Fonctionnalités
-
-- ✅ Gestion multi-sessions (plusieurs événements)
-- ✅ Synchronisation en temps réel via Firebase
-- ✅ Import/Export CSV
-- ✅ Statistiques et graphiques en direct
-- ✅ Impression de badges
-- ✅ Interface responsive (mobile/tablette/desktop)
-- ✅ Recherche rapide d'invités
-- ✅ Authentification par mot de passe
+```
+stanford-event-manager/
+│
+├── index.html              # Page de connexion (login)
+├── app.html                # Application principale
+│
+├── css/
+│   ├── login.css          # Styles de la page de connexion
+│   └── app.css            # Styles de l'application principale
+│
+└── js/
+    ├── login.js           # Logique de connexion
+    └── app.js             # Logique de l'application (Firebase, invités, etc.)
+```
 
 ## 🚀 Installation
 
-### Option 1 : Utiliser directement (recommandé)
+1. **Téléchargez tous les fichiers** et respectez la structure ci-dessus
+2. **Ouvrez `index.html`** dans votre navigateur
+3. **Connectez-vous** avec les identifiants par défaut :
+   - Utilisateur : `admin`
+   - Mot de passe : `stanford2024`
 
-Accédez simplement à l'URL GitHub Pages ci-dessus !
+## 🔥 Configuration Firebase
 
-### Option 2 : Héberger localement
+L'application utilise Firebase Realtime Database pour la **synchronisation automatique multi-machines**.
 
-1. Téléchargez tous les fichiers
-2. Ouvrez `index.html` dans votre navigateur
-3. Connectez-vous avec les identifiants par défaut
+### Configuration actuelle :
+- **Database URL** : `https://eventmada-e1ba0-default-rtdb.europe-west1.firebasedatabase.app`
+- La synchronisation se fait **automatiquement toutes les 30 secondes**
+- Les données sont également **sauvegardées localement** (localStorage) comme backup
 
-## 🔧 Configuration Firebase
-
-### Étapes :
-
-1. Créez un compte sur [Firebase Console](https://console.firebase.google.com)
-2. Créez un nouveau projet
-3. Activez **Realtime Database**
-4. Copiez la configuration Firebase
-5. Dans `app.html`, remplacez la section `firebaseConfig` par vos propres clés
-
-### Règles de sécurité Firebase
-
-Dans la console Firebase, allez dans **Realtime Database > Règles** et collez :
-
-```json
-{
-  "rules": {
-    "invites_session_1": {
-      ".read": true,
-      ".write": true
-    },
-    "invites_session_2": {
-      ".read": true,
-      ".write": true
-    },
-    "sessions": {
-      ".read": true,
-      ".write": true
-    },
-    ".read": false,
-    ".write": false
-  }
-}
-```
-
-## 🔐 Sécurité
-
-### Changer les mots de passe
-
-1. Ouvrez le fichier `index.html`
-2. Trouvez la section `VALID_USERS`
-3. Modifiez les mots de passe :
+### Pour changer la configuration Firebase :
+Modifiez l'objet `firebaseConfig` dans le fichier `js/app.js` :
 
 ```javascript
-const VALID_USERS = {
-    'admin': 'VOTRE_NOUVEAU_MOT_DE_PASSE',
-    'hotesse': 'AUTRE_MOT_DE_PASSE'
+const firebaseConfig = {
+  apiKey: "VOTRE_API_KEY",
+  authDomain: "VOTRE_AUTH_DOMAIN",
+  databaseURL: "VOTRE_DATABASE_URL",
+  projectId: "VOTRE_PROJECT_ID",
+  storageBucket: "VOTRE_STORAGE_BUCKET",
+  messagingSenderId: "VOTRE_MESSAGING_SENDER_ID",
+  appId: "VOTRE_APP_ID"
 };
 ```
 
-### Ajouter des utilisateurs
+## 📋 Fonctionnalités
 
-Ajoutez simplement une nouvelle ligne :
+### ✅ Gestion des invités
+- Ajout manuel d'invités
+- Import CSV (format : Civilité, Nom, Fonction, Entreprise, Email)
+- Modification et suppression d'invités
+- Marquage présence/absence avec horodatage
+- Recherche en temps réel
+
+### 📊 Tableaux de bord
+- Statistiques en temps réel
+- Graphiques de présence (Chart.js)
+- Suivi des arrivées par heure
+
+### 📅 Gestion multi-sessions
+- Créer plusieurs sessions d'événements
+- Basculer entre les sessions
+- Données isolées par session
+
+### 📥 Export/Import
+- Export CSV des présences
+- Import CSV de listes d'invités
+- Impression de badges
+
+### 🔄 Synchronisation
+- **Automatique** via Firebase
+- **Temps réel** entre plusieurs machines
+- **Backup local** (fonctionne hors ligne)
+
+## 🔐 Sécurité
+
+### Identifiants par défaut
+Pour des raisons de sécurité, modifiez les identifiants dans `js/login.js` :
 
 ```javascript
 const VALID_USERS = {
     'admin': 'stanford2024',
-    'hotesse': 'accueil123',
-    'manager': 'manager2024'  // Nouvel utilisateur
+    'hotesse': 'accueil123'
 };
 ```
 
-## 📱 Utilisation
+### Recommandations :
+1. Changez les mots de passe par défaut
+2. Sécurisez vos règles Firebase
+3. N'exposez jamais votre configuration Firebase publiquement
 
-### Créer une session
+## 🎨 Personnalisation
 
-1. Connectez-vous
-2. Cliquez sur "➕ Nouvelle session"
-3. Entrez le nom, la date et la description
-4. Cliquez "Créer"
+### Changer le logo
+Allez dans **Paramètres** > **Logo (URL de l'image)**
 
-### Importer des invités
+### Changer la couleur
+Allez dans **Paramètres** > **Couleur principale**
 
-1. Préparez un fichier CSV avec les colonnes :
-   - Civilité;Nom;Fonction;Entreprise;Email
-2. Allez dans "Liste des invités"
-3. Cliquez "📁 Importer CSV"
-4. Sélectionnez votre fichier
+### Modifier les styles
+Éditez le fichier `css/app.css` pour personnaliser l'apparence
 
-### Marquer une présence
+## 📱 Responsive
 
-1. Recherchez l'invité
-2. Cliquez sur "👤 Marquer"
-3. L'heure d'arrivée est automatiquement enregistrée
+L'application est **entièrement responsive** et fonctionne sur :
+- 🖥️ Desktop
+- 💻 Tablettes
+- 📱 Smartphones
 
-### Exporter les données
+## 🛠️ Technologies utilisées
 
-1. Cliquez sur "📥 Exporter présences"
-2. Un fichier CSV sera téléchargé avec toutes les données
+- **HTML5** - Structure
+- **CSS3** - Design moderne avec variables CSS
+- **JavaScript (Vanilla)** - Logique applicative
+- **Firebase Realtime Database** - Synchronisation temps réel
+- **Chart.js** - Graphiques et statistiques
 
-## 🌍 Accès multi-machines
+## ⚠️ Important
 
-Grâce à Firebase, toutes les machines connectées à l'application voient les mêmes données en temps réel !
+- La **synchronisation Firebase** est essentielle pour le multi-machines
+- Les données sont **sauvegardées localement** même sans connexion
+- Le fichier `js/app.js` contient **toute la logique critique** - ne le modifiez pas sans précaution
+- La **structure des fichiers doit être respectée** pour le bon fonctionnement
 
-**Exemple :** 
-- Machine 1 (Paris) ajoute un invité
-- Machine 2 (Madagascar) le voit instantanément
-- Machine 3 (mobile) peut le marquer présent
+## 🐛 Dépannage
+
+### L'application ne se synchronise pas
+1. Vérifiez votre connexion Internet
+2. Vérifiez que Firebase est bien configuré
+3. Consultez la console du navigateur (F12) pour voir les erreurs
+
+### Les données ne se chargent pas
+1. Vérifiez le localStorage du navigateur
+2. Essayez de réinitialiser les données (bouton "Réinitialiser")
+3. Rechargez la page (F5)
+
+### Impossible de se connecter
+1. Vérifiez les identifiants dans `js/login.js`
+2. Videz le cache du navigateur
+3. Essayez en navigation privée
 
 ## 📞 Support
 
-Pour toute question ou problème :
-- Ouvrez une **Issue** sur GitHub
-- Ou contactez l'administrateur
-
-## 📄 Licence
-
-© 2024 Stanford Events Manager. Tous droits réservés.
+Pour toute question ou problème, vérifiez :
+1. La console du navigateur (F12)
+2. Les logs Firebase
+3. La structure des fichiers
 
 ---
 
-**Version :** 2.0  
-**Dernière mise à jour :** Février 2024
+**Version** : 2.0  
+**Date** : 2025  
+**Développé avec ❤️ pour Stanford Events**
