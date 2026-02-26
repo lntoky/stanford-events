@@ -341,10 +341,16 @@ function afficherTableau() {
     const tbody = document.getElementById('tableBody');
     const search = document.getElementById('searchInput').value.toLowerCase();
     
+    // const filtres = invites.filter(i => 
+    //     i.nom.toLowerCase().includes(search) ||
+    //     i.entreprise.toLowerCase().includes(search) ||
+    //     (i.fonction && i.fonction.toLowerCase().includes(search))
+    // );
+
     const filtres = invites.filter(i => 
-        i.nom.toLowerCase().includes(search) ||
-        i.entreprise.toLowerCase().includes(search) ||
-        (i.fonction && i.fonction.toLowerCase().includes(search))
+        (i.nom?.toLowerCase() ?? '').includes(search) ||
+        (i.entreprise?.toLowerCase() ?? '').includes(search) ||
+        (i.fonction?.toLowerCase() ?? '').includes(search)
     );
     
     if (filtres.length === 0) {
